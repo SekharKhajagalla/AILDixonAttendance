@@ -1424,11 +1424,14 @@
       checkAutoShiftReset();
       if (autoShiftEnabled) {
         const w = detectShiftWindow();
-        if (w.period !== activePeriod) {
+        if (w.period !== activePeriod || w.mode !== activeShift) {
           activePeriod = w.period;
+          activeShift = w.mode;
           renderAll();
         }
       }
+      pullFromSupabase();
+    }, 10000);
       pullFromSupabase();
     }, 10000);
 
