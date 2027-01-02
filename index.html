@@ -45,7 +45,6 @@
         <!-- Top Row: Aditya Logo (Left) + Title + CP PLUS Logo (Top Right) -->
         <div class="flex items-center justify-between gap-4">
           <div class="flex items-center gap-3 min-w-0">
-            <!-- Aditya Logo (Left - Vertical Stack) -->
             <div class="px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 shadow-sm flex flex-col items-center justify-center shrink-0">
               <img src="Ad.png" alt="Aditya" class="h-9 w-auto object-contain" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
               <div style="display:none;" class="flex-col items-center leading-none">
@@ -60,11 +59,10 @@
             </div>
             <div>
               <h1 class="text-lg font-extrabold text-slate-900 leading-tight">AIL Dixon Technologies</h1>
-              <p class="text-[11px] font-semibold text-slate-500">Equipment Department &bull; Local Storage + Supabase Sync</p>
+              <p class="text-[11px] font-semibold text-slate-500">Equipment Department &bull; Auto 5:45 Reset &bull; Supabase Cloud Sync</p>
             </div>
           </div>
 
-          <!-- CP PLUS Logo (Top Right) -->
           <div class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 shadow-sm flex flex-col items-center justify-center shrink-0">
             <img src="CPlus.png" alt="CP PLUS Intelligent Security Systems" class="h-11 w-auto object-contain" onerror="this.style.display='none';this.nextElementSibling.style.display='block';" />
             <svg style="display:none;" width="172" height="48" viewBox="0 0 360 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="CP PLUS Intelligent Security Systems">
@@ -81,10 +79,11 @@
         <!-- Action Buttons Row -->
         <div class="flex flex-wrap items-center gap-2">
           <button id="selectExcelBtn" type="button" class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold cursor-pointer">Select Excel File</button>
-          <button id="exportExcelBtn" type="button" class="px-3.5 py-2 rounded-xl bg-[#107c41] hover:bg-[#0d6635] text-white text-xs font-bold shadow-sm cursor-pointer">Export Excel (.xlsx)</button>
+          <button id="openLiveExcelBtn" type="button" class="px-3.5 py-2 rounded-xl border border-blue-300 bg-blue-50 hover:bg-blue-100 text-blue-800 text-xs font-bold cursor-pointer">Open Excel Sheet</button>
+          <button id="exportExcelBtn" type="button" class="px-3.5 py-2 rounded-xl bg-[#107c41] hover:bg-[#0d6635] text-white text-xs font-bold shadow-sm cursor-pointer">Download Excel (.xlsx)</button>
           <button id="enterScreenshotBtn" type="button" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow-sm cursor-pointer">Screenshot View</button>
           <button id="soundToggleBtn" type="button" class="px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold cursor-pointer">Sound: ON</button>
-          <button id="resetBtn" type="button" class="px-3 py-2 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold cursor-pointer">Reset</button>
+          <button id="resetBtn" type="button" class="px-3 py-2 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold cursor-pointer">Reset Shift</button>
         </div>
       </div>
 
@@ -115,21 +114,22 @@
       <div class="hide-in-screenshot bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div class="flex flex-wrap items-center gap-2.5">
-            <!-- 7 to 7 / 9 to 7 (Hidden when AUTO is ON) -->
-            <div id="modeToggleWrap" class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200 hidden">
+            <!-- 7 to 7 / 9 to 7 (Always toggleable when manager wants to inspect 7 to 7 vs 9 to 7) -->
+            <div id="modeToggleWrap" class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200">
               <button type="button" data-mode="7 to 7" class="mode-btn px-3.5 py-1.5 rounded-lg text-xs font-bold cursor-pointer bg-[#107c41] text-white shadow-sm">7 to 7</button>
               <button type="button" data-mode="9 to 7" class="mode-btn px-3.5 py-1.5 rounded-lg text-xs font-bold cursor-pointer text-slate-600">9 to 7</button>
             </div>
-            <!-- DAY / NIGHT (Always visible) -->
+            <!-- DAY / NIGHT -->
             <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200">
               <button type="button" data-period="DAY" class="period-btn px-3.5 py-1.5 rounded-lg text-xs font-bold cursor-pointer bg-amber-500 text-white shadow-sm">DAY</button>
               <button type="button" data-period="NIGHT" class="period-btn px-3.5 py-1.5 rounded-lg text-xs font-bold cursor-pointer text-slate-600">NIGHT</button>
             </div>
             <button id="autoShiftBtn" type="button" class="px-3.5 py-1.5 rounded-xl text-xs font-bold border bg-emerald-600 text-white border-emerald-700 shadow-sm cursor-pointer">AUTO: ON</button>
-            <span id="modeHintBadge" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 border border-slate-200">Scanned Only (Auto-sync to 9 to 7)</span>
+            <span id="modeHintBadge" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 border border-slate-200">7 to 7 ONLY (Scanned 6:30–8:00)</span>
           </div>
           <div class="flex items-center gap-2 flex-wrap">
             <span id="liveShiftLabel" class="px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-[11px] font-bold text-emerald-800">DAY Shift</span>
+            <span id="liveClockLabel" class="text-xs font-mono font-bold text-slate-600"></span>
             <span id="todayDateLabel" class="text-xs font-bold text-slate-700"></span>
           </div>
         </div>
@@ -155,7 +155,6 @@
         <!-- Screenshot Header Banner -->
         <div class="hidden show-in-screenshot-block bg-gradient-to-r from-[#107c41] to-[#059669] text-white px-6 py-4 border-b-2 border-emerald-900">
           <div class="ss-banner-inner flex items-center justify-between gap-4">
-            <!-- Aditya Logo (Left) -->
             <div class="px-3 py-1.5 rounded-xl bg-white shadow-sm flex flex-col items-center justify-center shrink-0">
               <img src="Ad.png" alt="Aditya" class="h-9 w-auto object-contain" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
               <div style="display:none;" class="flex-col items-center leading-none">
@@ -169,7 +168,6 @@
               </div>
             </div>
 
-            <!-- Centered Title & Badges -->
             <div class="text-center flex-1">
               <h2 class="text-lg font-extrabold uppercase tracking-wide">Equipment Department &mdash; Daily Attendance Sheet</h2>
               <div class="text-xs font-semibold text-emerald-100 mt-1.5 flex items-center justify-center gap-2 flex-wrap">
@@ -182,7 +180,6 @@
               </div>
             </div>
 
-            <!-- CP PLUS Logo (Right) -->
             <div class="px-3 py-1.5 rounded-xl bg-white shadow-sm flex flex-col items-center justify-center shrink-0">
               <img src="CPlus.png" alt="CP PLUS Intelligent Security Systems" class="h-10 w-auto object-contain" onerror="this.style.display='none';this.nextElementSibling.style.display='block';" />
               <svg style="display:none;" width="158" height="44" viewBox="0 0 360 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="CP PLUS Intelligent Security Systems">
@@ -200,6 +197,7 @@
         <!-- Search Bar (Hidden in Screenshot Mode) -->
         <div class="hide-in-screenshot p-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3 bg-slate-50/70">
           <input id="scanSearchInput" type="text" placeholder="Search EMP ID, Name, Area..." class="w-full sm:w-72 px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white focus:outline-none focus:border-[#107c41]" />
+          <span id="scanCountInfo" class="text-xs font-bold text-slate-500"></span>
         </div>
 
         <!-- Attendance Table -->
@@ -291,6 +289,7 @@
             <thead class="bg-slate-100 sticky top-0 text-[11px] font-extrabold uppercase text-slate-600">
               <tr>
                 <th class="px-3 py-2.5 border-b">EMP ID</th>
+                <th class="px-3 py-2.5 border-b">Group</th>
                 <th class="px-3 py-2.5 border-b">Shift</th>
                 <th class="px-3 py-2.5 border-b">Employee Name</th>
                 <th class="px-3 py-2.5 border-b">DOJ</th>
@@ -310,8 +309,11 @@
       <!-- Daily Attendance Archives (1 Row Per Day) -->
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
         <div class="p-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3 bg-slate-50/70">
-          <h3 class="text-sm font-extrabold text-slate-900">Daily Attendance Archives (1 Row / Day)</h3>
-          <input id="dbDateFilter" type="text" placeholder="Filter by date (YYYY-MM-DD)..." class="px-3 py-1.5 text-xs rounded-lg border bg-white w-56" />
+          <h3 class="text-sm font-extrabold text-slate-900">Daily Attendance Archives (Open = View Inside App, No Download)</h3>
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="dbDateFilter" type="text" placeholder="Filter by date (YYYY-MM-DD)..." class="px-3 py-1.5 text-xs rounded-lg border bg-white w-48" />
+            <button id="dbDownloadFullBtn" type="button" class="px-3 py-1.5 rounded-lg bg-[#107c41] hover:bg-[#0d6635] text-white text-xs font-bold cursor-pointer">Download Full Year (.xlsx)</button>
+          </div>
         </div>
 
         <div class="overflow-x-auto">
@@ -337,7 +339,7 @@
   <div id="resetModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl space-y-4">
       <h3 class="text-lg font-extrabold text-slate-900">Reset Active Shift?</h3>
-      <p class="text-sm text-slate-600">This will mark all employees in the active shift as <strong>Leave</strong> (or Absent).</p>
+      <p class="text-sm text-slate-600">This will clear today's <strong>7 to 7</strong> and <strong>9 to 7</strong> scans for the active shift and mark all employees as <strong>Absent</strong>.</p>
       <div class="flex justify-end gap-2">
         <button id="cancelResetBtn" type="button" class="px-4 py-2 rounded-xl border border-slate-300 text-sm font-bold text-slate-700 cursor-pointer">Cancel</button>
         <button id="confirmResetBtn" type="button" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-sm font-bold cursor-pointer">Confirm Reset</button>
@@ -345,15 +347,20 @@
     </div>
   </div>
 
-  <!-- Excel Preview Modal (Opened by Database -> Open) -->
+  <!-- Excel Preview Modal (Live In-App Spreadsheet Viewer — NO Download on Open) -->
   <div id="excelPreviewModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-5xl w-full max-h-[85vh] flex flex-col overflow-hidden shadow-2xl">
+    <div class="bg-white rounded-2xl max-w-6xl w-full max-h-[85vh] flex flex-col overflow-hidden shadow-2xl">
       <div class="px-5 py-3.5 bg-[#107c41] text-white flex items-center justify-between gap-3 flex-wrap">
         <div>
           <h3 id="excelPreviewTitle" class="font-extrabold text-sm">Attendance Sheet Preview</h3>
-          <p class="text-[11px] text-emerald-100">Read-only spreadsheet view &bull; No file downloaded</p>
+          <p class="text-[11px] text-emerald-100">Live spreadsheet view inside the app &bull; Updates automatically &bull; No file downloaded</p>
         </div>
         <div class="flex items-center gap-2">
+          <div class="inline-flex rounded-lg bg-emerald-800/70 p-0.5 border border-emerald-500/40">
+            <button type="button" data-preview-mode="ALL" class="preview-mode-btn px-2.5 py-1 rounded text-[11px] font-bold bg-white text-[#107c41] cursor-pointer">All</button>
+            <button type="button" data-preview-mode="7 to 7" class="preview-mode-btn px-2.5 py-1 rounded text-[11px] font-bold text-emerald-100 cursor-pointer">7 to 7</button>
+            <button type="button" data-preview-mode="9 to 7" class="preview-mode-btn px-2.5 py-1 rounded text-[11px] font-bold text-emerald-100 cursor-pointer">9 to 7</button>
+          </div>
           <button id="excelPreviewDownloadBtn" type="button" class="px-3 py-1.5 rounded-lg bg-white text-[#107c41] text-xs font-extrabold cursor-pointer">Download (.xlsx)</button>
           <button id="closeExcelPreviewBtn" type="button" class="px-2.5 py-1 rounded-lg bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-bold cursor-pointer">✕ Close</button>
         </div>
@@ -366,6 +373,7 @@
               <th class="border border-slate-300 px-3 py-2">EMP ID</th>
               <th class="border border-slate-300 px-3 py-2">Group</th>
               <th class="border border-slate-300 px-3 py-2">Shift</th>
+              <th class="border border-slate-300 px-3 py-2">Bucket</th>
               <th class="border border-slate-300 px-3 py-2">Employee Name</th>
               <th class="border border-slate-300 px-3 py-2">DOJ</th>
               <th class="border border-slate-300 px-3 py-2">MOBILE NO</th>
@@ -385,6 +393,7 @@
   (function () {
     const STORAGE_SUPABASE_CFG = 'qr_hub_supabase_cfg_v1';
     const EXCEL_LEFT_HEADERS = ['SNO', 'Emp ID', 'Shift', 'Employee Name', 'D OJ', 'MOBILE NO', 'Designation', 'Working area', "Shed's"];
+
     let supabaseClient = null;
     let supabaseCfg = {
       url: 'https://desktop-qu221p8.tail9a64ca.ts.net',
@@ -393,60 +402,48 @@
 
     try {
       const savedSb = JSON.parse(localStorage.getItem(STORAGE_SUPABASE_CFG));
-      if (savedSb && savedSb.url && savedSb.key) {
-        supabaseCfg = savedSb;
-      }
+      if (savedSb && savedSb.url && savedSb.key) supabaseCfg = savedSb;
       if (supabaseCfg.url && supabaseCfg.key && window.supabase && typeof window.supabase.createClient === 'function') {
         supabaseClient = window.supabase.createClient(supabaseCfg.url, supabaseCfg.key);
       }
     } catch (_) {}
-
-    let dailyLogs = [];
-
-    // Primary Supabase auto-sync (shared across all 3 sheds — Supabase only)
-    let isPullingFromCloud = false;
-    async function pushToSupabase() {
-      if (!supabaseClient || isPullingFromCloud) return;
-      try {
-        await supabaseClient.from('attendance_state').upsert({
-          id: 'default',
-          roster,
-          daily_logs: dailyLogs,
-          group_map: groupMap,
-          updated_at: new Date().toISOString()
-        });
-      } catch (_) {}
-    }
-
-    async function pullFromSupabase() {
-      if (!supabaseClient) return;
-      try {
-        isPullingFromCloud = true;
-        const { data, error } = await supabaseClient.from('attendance_state').select('*').eq('id', 'default').single();
-        if (!error && data) {
-          if (Array.isArray(data.roster) && data.roster.length > 0) roster = data.roster;
-          if (Array.isArray(data.daily_logs)) dailyLogs = data.daily_logs;
-          if (data.group_map && data.group_map.Jupiter && data.group_map.Mars) groupMap = data.group_map;
-          renderAll();
-        }
-      } catch (_) {} finally {
-        isPullingFromCloud = false;
-      }
-    }
 
     function getTodayStr() {
       const d = new Date();
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     }
 
+    // Strict shift window rules:
+    // 06:30–08:00 -> DAY 7 to 7
+    // 08:01–10:00 -> DAY 9 to 7
+    // 18:30–20:00 -> NIGHT 7 to 7
+    // 20:01–22:00 -> NIGHT 9 to 7
+    // Shift switches at 05:45 AM (DAY) and 17:45 PM (NIGHT)
     function detectShiftWindow(dateObj = new Date()) {
       const mins = dateObj.getHours() * 60 + dateObj.getMinutes();
-      if (mins >= 6 * 60 + 30 && mins <= 8 * 60) return { period: 'DAY', mode: '7 to 7', label: 'DAY Shift' };
-      if (mins >= 8 * 60 + 30 && mins <= 10 * 60 + 30) return { period: 'DAY', mode: '9 to 7', label: 'DAY Shift' };
-      if (mins >= 18 * 60 + 30 && mins <= 20 * 60) return { period: 'NIGHT', mode: '7 to 7', label: 'NIGHT Shift' };
-      if (mins >= 20 * 60 + 30 && mins <= 22 * 60 + 30) return { period: 'NIGHT', mode: '9 to 7', label: 'NIGHT Shift' };
-      const isDay = dateObj.getHours() >= 6 && dateObj.getHours() < 18;
-      return { period: isDay ? 'DAY' : 'NIGHT', mode: '7 to 7', label: isDay ? 'DAY Shift' : 'NIGHT Shift' };
+      const isDayShift = mins >= (5 * 60 + 45) && mins < (17 * 60 + 45);
+      const period = isDayShift ? 'DAY' : 'NIGHT';
+
+      let mode = '9 to 7';
+      if (isDayShift) {
+        mode = (mins >= 6 * 60 + 30 && mins <= 8 * 60) ? '7 to 7' : '9 to 7';
+      } else {
+        mode = (mins >= 18 * 60 + 30 && mins <= 20 * 60) ? '7 to 7' : '9 to 7';
+      }
+      return { period, mode, label: `${period} Shift` };
+    }
+
+    // Returns a unique key for each 5:45 AM / 5:45 PM shift cycle (used for auto-reset)
+    function getShiftCycleKey(dateObj = new Date()) {
+      const mins = dateObj.getHours() * 60 + dateObj.getMinutes();
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      if (mins >= 17 * 60 + 45) return `${y}-${m}-${d}_NIGHT`;
+      if (mins >= 5 * 60 + 45) return `${y}-${m}-${d}_DAY`;
+      // Before 5:45 AM belongs to previous day's NIGHT cycle
+      const prev = new Date(dateObj.getTime() - 24 * 60 * 60 * 1000);
+      return `${prev.getFullYear()}-${String(prev.getMonth() + 1).padStart(2, '0')}-${String(prev.getDate()).padStart(2, '0')}_NIGHT`;
     }
 
     function formatExcelDate(val) {
@@ -498,35 +495,42 @@
       return days;
     }
 
+    // One-way sync rule:
+    // scannedBucket === '7 to 7' -> appears in BOTH "7 to 7" AND "9 to 7"
+    // scannedBucket === '9 to 7' -> appears ONLY in "9 to 7" (NEVER in "7 to 7")
     const INITIAL_ROSTER = [
-      { empId: '400814', qrCode: '400814', group: 'Jupiter', shiftPeriod: 'DAY', shiftMode: '7 to 7', name: 'K. Sekhar', doj: '2024-06-01', mobileNo: '9876543210', designation: 'Line Engineer', workingArea: '4G Line', sheds: 'Shed-1', attendance: 'Present' },
-      { empId: '400815', qrCode: '400815', group: 'Jupiter', shiftPeriod: 'DAY', shiftMode: '7 to 7', name: 'M. Rajesh', doj: '2023-11-15', mobileNo: '9876543211', designation: 'Technician', workingArea: 'Line 2', sheds: 'Shed-2', attendance: 'Present' },
-      { empId: '400816', qrCode: '400816', group: 'Jupiter', shiftPeriod: 'DAY', shiftMode: '7 to 7', name: 'S. Kumar', doj: '2024-02-10', mobileNo: '9876543212', designation: 'Maintenance Eng.', workingArea: '4G Line', sheds: 'Shed-1', attendance: 'Absent' },
-      { empId: '400817', qrCode: '400817', group: 'Jupiter', shiftPeriod: 'DAY', shiftMode: '9 to 7', name: 'P. Anitha', doj: '2024-05-20', mobileNo: '9876543213', designation: 'Senior Technician', workingArea: 'Line 1', sheds: 'Shed-3', attendance: 'Present' },
-      { empId: '400818', qrCode: '400818', group: 'Jupiter', shiftPeriod: 'DAY', shiftMode: '7 to 7', name: 'V. Satish', doj: '2022-08-12', mobileNo: '9876543214', designation: 'Assistant Engineer', workingArea: 'Line 2', sheds: 'Shed-2', attendance: 'Present' },
-      { empId: '400819', qrCode: '400819', group: 'Jupiter', shiftPeriod: 'DAY', shiftMode: '9 to 7', name: 'G. Srinivas', doj: '2024-01-05', mobileNo: '9876543215', designation: 'Jr. Technician', workingArea: '4G Line', sheds: 'Shed-1', attendance: 'Leave' },
-      { empId: '400820', qrCode: '400820', group: 'Mars', shiftPeriod: 'NIGHT', shiftMode: '9 to 7', name: 'K. Venkat', doj: '2023-09-18', mobileNo: '9876543216', designation: 'Line Engineer', workingArea: 'Line 3', sheds: 'Shed-4', attendance: 'Absent' },
-      { empId: '400821', qrCode: '400821', group: 'Mars', shiftPeriod: 'NIGHT', shiftMode: '7 to 7', name: 'T. Anand', doj: '2024-07-01', mobileNo: '9876543217', designation: 'Helper', workingArea: 'Assembly', sheds: 'Shed-3', attendance: 'Present' },
-      { empId: '400822', qrCode: '400822', group: 'Mars', shiftPeriod: 'NIGHT', shiftMode: '9 to 7', name: 'V. Kiran', doj: '2023-06-20', mobileNo: '9876543218', designation: 'Supervisor', workingArea: 'Shed-4', sheds: 'Shed-4', attendance: 'Present' }
+      { empId: '400814', qrCode: '400814', group: 'Jupiter', shiftPeriod: 'DAY', scannedBucket: '7 to 7', name: 'K. Sekhar', doj: '2024-06-01', mobileNo: '9876543210', designation: 'Line Engineer', workingArea: '4G Line', sheds: 'Shed-1', attendance: 'Present' },
+      { empId: '400815', qrCode: '400815', group: 'Jupiter', shiftPeriod: 'DAY', scannedBucket: '7 to 7', name: 'M. Rajesh', doj: '2023-11-15', mobileNo: '9876543211', designation: 'Technician', workingArea: 'Line 2', sheds: 'Shed-2', attendance: 'Present' },
+      { empId: '400816', qrCode: '400816', group: 'Jupiter', shiftPeriod: 'DAY', scannedBucket: '', name: 'S. Kumar', doj: '2024-02-10', mobileNo: '9876543212', designation: 'Maintenance Eng.', workingArea: '4G Line', sheds: 'Shed-1', attendance: 'Absent' },
+      { empId: '400817', qrCode: '400817', group: 'Jupiter', shiftPeriod: 'DAY', scannedBucket: '9 to 7', name: 'P. Anitha', doj: '2024-05-20', mobileNo: '9876543213', designation: 'Senior Technician', workingArea: 'Line 1', sheds: 'Shed-3', attendance: 'Present' },
+      { empId: '400818', qrCode: '400818', group: 'Jupiter', shiftPeriod: 'DAY', scannedBucket: '7 to 7', name: 'V. Satish', doj: '2022-08-12', mobileNo: '9876543214', designation: 'Assistant Engineer', workingArea: 'Line 2', sheds: 'Shed-2', attendance: 'Present' },
+      { empId: '400819', qrCode: '400819', group: 'Jupiter', shiftPeriod: 'DAY', scannedBucket: '', name: 'G. Srinivas', doj: '2024-01-05', mobileNo: '9876543215', designation: 'Jr. Technician', workingArea: '4G Line', sheds: 'Shed-1', attendance: 'Leave' },
+      { empId: '400820', qrCode: '400820', group: 'Mars', shiftPeriod: 'NIGHT', scannedBucket: '', name: 'K. Venkat', doj: '2023-09-18', mobileNo: '9876543216', designation: 'Line Engineer', workingArea: 'Line 3', sheds: 'Shed-4', attendance: 'Absent' },
+      { empId: '400821', qrCode: '400821', group: 'Mars', shiftPeriod: 'NIGHT', scannedBucket: '7 to 7', name: 'T. Anand', doj: '2024-07-01', mobileNo: '9876543217', designation: 'Helper', workingArea: 'Assembly', sheds: 'Shed-3', attendance: 'Present' },
+      { empId: '400822', qrCode: '400822', group: 'Mars', shiftPeriod: 'NIGHT', scannedBucket: '9 to 7', name: 'V. Kiran', doj: '2023-06-20', mobileNo: '9876543218', designation: 'Supervisor', workingArea: 'Shed-4', sheds: 'Shed-4', attendance: 'Present' }
     ];
 
-    const todayStr = getTodayStr();
+    let todayStr = getTodayStr();
+    let currentCycleKey = getShiftCycleKey();
     const initialWin = detectShiftWindow();
     let activePeriod = initialWin.period;
     let activeShift = initialWin.mode;
     let autoShiftEnabled = true;
     let soundEnabled = true;
+    let previewFilterMode = 'ALL';
+    let previewActiveDate = todayStr;
 
     let groupMap = { Jupiter: 'DAY', Mars: 'NIGHT' };
-
+    let dailyLogs = [];
     let roster = INITIAL_ROSTER;
+    let isPullingFromCloud = false;
 
     function showToast(msg) {
       const el = document.getElementById('toast');
       el.textContent = msg;
       el.classList.remove('hidden');
       clearTimeout(el._t);
-      el._t = setTimeout(() => el.classList.add('hidden'), 2800);
+      el._t = setTimeout(() => el.classList.add('hidden'), 3000);
     }
 
     function playBeep(type) {
@@ -542,13 +546,61 @@
       } catch (_) {}
     }
 
-    function copyText(text) {
-      const tmp = document.createElement('textarea');
-      tmp.value = text;
-      document.body.appendChild(tmp);
-      tmp.select();
-      document.execCommand('copy');
-      document.body.removeChild(tmp);
+    // Supabase Cloud Sync
+    async function pushToSupabase() {
+      if (!supabaseClient || isPullingFromCloud) return;
+      try {
+        await supabaseClient.from('attendance_state').upsert({
+          id: 'default',
+          roster,
+          daily_logs: dailyLogs,
+          group_map: groupMap,
+          updated_at: new Date().toISOString()
+        });
+      } catch (_) {}
+    }
+
+    async function pullFromSupabase() {
+      if (!supabaseClient) return;
+      try {
+        isPullingFromCloud = true;
+        const { data, error } = await supabaseClient.from('attendance_state').select('*').eq('id', 'default').single();
+        if (!error && data) {
+          if (Array.isArray(data.roster) && data.roster.length > 0) roster = data.roster;
+          if (Array.isArray(data.daily_logs)) dailyLogs = data.daily_logs;
+          if (data.group_map && data.group_map.Jupiter && data.group_map.Mars) groupMap = data.group_map;
+          renderAll();
+          if (!document.getElementById('excelPreviewModal').classList.contains('hidden')) {
+            renderExcelPreviewRows();
+          }
+        }
+      } catch (_) {} finally {
+        isPullingFromCloud = false;
+      }
+    }
+
+    // Auto-reset attendance at 5:45 AM (DAY shift) and 5:45 PM (NIGHT shift)
+    function checkShiftCycleReset() {
+      const now = new Date();
+      todayStr = getTodayStr();
+      const latestCycle = getShiftCycleKey(now);
+      if (latestCycle !== currentCycleKey) {
+        // Save final snapshot of previous shift before resetting
+        saveAndLog();
+        currentCycleKey = latestCycle;
+        const newWin = detectShiftWindow(now);
+        activePeriod = newWin.period;
+        activeShift = newWin.mode;
+
+        // Reset attendance for the new active shift (clear 7 to 7 / 9 to 7 buckets)
+        roster = roster.map(r => r.shiftPeriod === activePeriod
+          ? { ...r, attendance: 'Absent', scannedBucket: '' }
+          : r
+        );
+        saveAndLog();
+        renderAll();
+        showToast(`5:45 Auto-Reset Complete! Switched to ${activePeriod} shift.`);
+      }
     }
 
     function saveAndLog() {
@@ -558,17 +610,29 @@
       const records = roster.map(r => ({
         empId: r.empId,
         shiftPeriod: r.shiftPeriod,
+        scannedBucket: r.scannedBucket || '',
         attendance: r.attendance
       }));
-      const entry = { date: todayStr, present, leave, absent, status: 'Complete', records };
+      const entry = { date: todayStr, present, leave, absent, status: 'Live Synced', records };
       dailyLogs = [entry, ...dailyLogs.filter(l => l.date !== todayStr)].sort((a, b) => b.date.localeCompare(a.date));
       pushToSupabase();
     }
 
-    function syncShiftUI() {
-      const modeWrap = document.getElementById('modeToggleWrap');
-      if (modeWrap) modeWrap.classList.toggle('hidden', autoShiftEnabled);
+    // Filter employees for the table based on strict ONE-WAY rule:
+    // 7 to 7 -> ONLY employees scanned in '7 to 7' (Present)
+    // 9 to 7 -> ALL employees in activePeriod (includes '7 to 7' scanned + '9 to 7' scanned + Absent/Leave)
+    function getVisibleScanList() {
+      const periodList = roster.filter(r => r.shiftPeriod === activePeriod);
+      const q = (document.getElementById('scanSearchInput').value || '').trim().toLowerCase();
 
+      const baseList = activeShift === '7 to 7'
+        ? periodList.filter(r => r.attendance === 'Present' && r.scannedBucket === '7 to 7')
+        : periodList;
+
+      return baseList.filter(r => !q || `${r.empId} ${r.name} ${r.workingArea} ${r.sheds}`.toLowerCase().includes(q));
+    }
+
+    function syncShiftUI() {
       document.querySelectorAll('.mode-btn').forEach(btn => {
         const on = btn.dataset.mode === activeShift;
         btn.className = 'mode-btn px-3.5 py-1.5 rounded-lg text-xs font-bold cursor-pointer ' +
@@ -584,42 +648,34 @@
       autoBtn.className = 'px-3.5 py-1.5 rounded-xl text-xs font-bold border shadow-sm cursor-pointer ' +
         (autoShiftEnabled ? 'bg-emerald-600 text-white border-emerald-700' : 'bg-white text-slate-600 border-slate-300');
 
-      document.getElementById('liveShiftLabel').textContent = activePeriod + ' Shift';
+      document.getElementById('liveShiftLabel').textContent = `${activePeriod} (${activeShift})`;
       document.getElementById('todayDateLabel').textContent = todayStr;
-      document.getElementById('modeHintBadge').textContent =
-        activeShift === '7 to 7' ? 'Scanned Only (Auto-sync to 9 to 7)' : 'Full Shift (Leave / Absent Dropdown)';
+      document.getElementById('modeHintBadge').textContent = activeShift === '7 to 7'
+        ? '7 to 7 ONLY — Scanned 6:30 to 8:00 (9 to 7 scans hidden here)'
+        : '9 to 7 FULL — Shows all shift staff + 7 to 7 scanned people';
     }
 
     function renderAll() {
       syncShiftUI();
-      const sbUrlEl = document.getElementById('supabaseUrlInput');
-      const sbKeyEl = document.getElementById('supabaseKeyInput');
-      const sbStatusEl = document.getElementById('supabaseStatus');
-      if (sbUrlEl && document.activeElement !== sbUrlEl) sbUrlEl.value = supabaseCfg.url || '';
-      if (sbKeyEl && document.activeElement !== sbKeyEl) sbKeyEl.value = supabaseCfg.key || '';
-      if (sbStatusEl) {
-        sbStatusEl.textContent = supabaseClient ? 'Connected' : 'Not Connected';
-        sbStatusEl.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full ' +
-          (supabaseClient ? 'bg-emerald-100 text-emerald-800 border border-emerald-300' : 'bg-slate-200 text-slate-700');
-      }
-
       const periodList = roster.filter(r => r.shiftPeriod === activePeriod);
-      const q = (document.getElementById('scanSearchInput').value || '').trim().toLowerCase();
-      const baseList = activeShift === '7 to 7'
-        ? periodList.filter(r => r.attendance === 'Present')
-        : periodList;
-      const visible = baseList.filter(r => !q || `${r.empId} ${r.name} ${r.workingArea} ${r.sheds}`.toLowerCase().includes(q));
+      const visible = getVisibleScanList();
 
-      const present = periodList.filter(r => r.attendance === 'Present').length;
-      const leave = periodList.filter(r => r.attendance === 'Leave').length;
-      const absent = periodList.filter(r => r.attendance === 'Absent').length;
+      const present = activeShift === '7 to 7'
+        ? periodList.filter(r => r.attendance === 'Present' && r.scannedBucket === '7 to 7').length
+        : periodList.filter(r => r.attendance === 'Present').length;
+      const leave = activeShift === '7 to 7' ? 0 : periodList.filter(r => r.attendance === 'Leave').length;
+      const absent = activeShift === '7 to 7' ? 0 : periodList.filter(r => r.attendance === 'Absent').length;
 
-      document.getElementById('kpiTotal').textContent = periodList.length;
+      document.getElementById('kpiTotal').textContent = activeShift === '7 to 7' ? present : periodList.length;
       document.getElementById('kpiPresent').textContent = present;
       document.getElementById('kpiAbsent').textContent = absent + leave;
       const ks = document.getElementById('kpiShift');
       ks.textContent = activePeriod;
       ks.className = 'text-2xl font-extrabold mt-1 ' + (activePeriod === 'NIGHT' ? 'text-indigo-700' : 'text-amber-600');
+
+      document.getElementById('scanCountInfo').textContent = activeShift === '7 to 7'
+        ? `Showing ${visible.length} employee(s) scanned in 7 to 7`
+        : `Showing ${visible.length} employee(s) in ${activePeriod} 9 to 7`;
 
       // Screenshot banner fields
       document.getElementById('ssDate').textContent = 'Date: ' + todayStr;
@@ -639,7 +695,7 @@
             ? 'bg-amber-50 text-amber-800 border-amber-200'
             : 'bg-rose-50 text-rose-800 border-rose-200';
         const attControl = emp.attendance === 'Present'
-          ? `<span class="ss-pill rounded-full text-xs font-bold border ${pillClass}">Present</span>`
+          ? `<span class="ss-pill rounded-full text-xs font-bold border ${pillClass}">Present${emp.scannedBucket === '7 to 7' ? ' (7-7)' : ''}</span>`
           : `<span class="ss-select-wrap">
                <select data-att-id="${emp.empId}" class="px-2.5 py-1 rounded-full text-xs font-bold border cursor-pointer focus:outline-none ${pillClass}">
                  <option value="Leave" ${emp.attendance === 'Leave' ? 'selected' : ''}>Leave</option>
@@ -661,7 +717,7 @@
             <button type="button" data-move-id="${emp.empId}" class="px-2.5 py-1 rounded-lg text-xs font-bold border cursor-pointer ${night ? 'bg-amber-50 text-amber-800 border-amber-300' : 'bg-indigo-50 text-indigo-800 border-indigo-300'}">Move to ${night ? 'Day' : 'Night'}</button>
           </td>
         </tr>`;
-      }).join('') : `<tr><td colspan="9" class="border px-4 py-10 text-center text-slate-400">No employees found for ${activePeriod} shift.</td></tr>`;
+      }).join('') : `<tr><td colspan="9" class="border px-4 py-10 text-center text-slate-400">No employees found in ${activePeriod} (${activeShift}).</td></tr>`;
 
       tbody.querySelectorAll('[data-att-id]').forEach(sel => {
         sel.onchange = () => {
@@ -674,7 +730,7 @@
           const emp = roster.find(r => r.empId === btn.dataset.moveId);
           if (!emp) return;
           const nextGroup = emp.group === 'Jupiter' ? 'Mars' : 'Jupiter';
-          roster = roster.map(r => r.empId === emp.empId ? { ...r, group: nextGroup, shiftPeriod: groupMap[nextGroup] } : r);
+          roster = roster.map(r => r.empId === emp.empId ? { ...r, group: nextGroup, shiftPeriod: groupMap[nextGroup], attendance: 'Absent', scannedBucket: '' } : r);
           saveAndLog(); renderAll(); showToast(`Moved ${emp.name} to ${nextGroup} (${groupMap[nextGroup]})`);
         };
       });
@@ -690,13 +746,14 @@
           return `<tr class="hover:bg-emerald-50/40">
             <td class="px-3 py-2 font-bold">${r.empId}</td>
             <td class="px-3 py-2"><span class="px-2 py-0.5 rounded text-[11px] font-extrabold border ${isJ ? 'bg-amber-50 text-amber-800 border-amber-200' : 'bg-indigo-50 text-indigo-800 border-indigo-200'}">${r.group}</span></td>
+            <td class="px-3 py-2 font-bold">${r.shiftPeriod}</td>
             <td class="px-3 py-2 font-semibold">${r.name}</td>
             <td class="px-3 py-2 text-slate-600">${formatExcelDate(r.doj) || '—'}</td>
             <td class="px-3 py-2">${r.mobileNo || '—'}</td>
             <td class="px-3 py-2">${r.designation || '—'}</td>
             <td class="px-3 py-2">${r.workingArea || '—'}</td>
             <td class="px-3 py-2">${r.sheds || '—'}</td>
-            <td class="px-3 py-2 font-bold">${r.attendance}</td>
+            <td class="px-3 py-2 font-bold">${r.attendance}${r.scannedBucket ? ` (${r.scannedBucket})` : ''}</td>
             <td class="px-3 py-2 text-right">
               <button type="button" data-db-move="${r.empId}" class="px-2.5 py-1 rounded-lg text-xs font-bold border bg-white hover:bg-slate-100 cursor-pointer">Switch Group</button>
             </td>
@@ -707,7 +764,7 @@
           const emp = roster.find(r => r.empId === btn.dataset.dbMove);
           if (!emp) return;
           const nextGroup = emp.group === 'Jupiter' ? 'Mars' : 'Jupiter';
-          roster = roster.map(r => r.empId === emp.empId ? { ...r, group: nextGroup, shiftPeriod: groupMap[nextGroup] } : r);
+          roster = roster.map(r => r.empId === emp.empId ? { ...r, group: nextGroup, shiftPeriod: groupMap[nextGroup], attendance: 'Absent', scannedBucket: '' } : r);
           saveAndLog(); renderAll();
         };
       });
@@ -729,9 +786,13 @@
       document.querySelectorAll('[data-open-excel]').forEach(b => b.onclick = () => openExcelPreview(b.dataset.openExcel));
     }
 
-    function openExcelPreview(dateStr) {
-      document.getElementById('excelPreviewTitle').textContent = `ATTENDANCE_SHEET_${dateStr}.xlsx — Sheet Preview`;
-      document.getElementById('excelPreviewBody').innerHTML = roster.map((r, i) => {
+    function renderExcelPreviewRows() {
+      const list = roster.filter(r => {
+        if (previewFilterMode === '7 to 7') return r.attendance === 'Present' && r.scannedBucket === '7 to 7';
+        if (previewFilterMode === '9 to 7') return r.scannedBucket === '7 to 7' || r.scannedBucket === '9 to 7' || r.attendance !== 'Present';
+        return true;
+      });
+      document.getElementById('excelPreviewBody').innerHTML = list.map((r, i) => {
         const badge = r.attendance === 'Present'
           ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
           : r.attendance === 'Leave'
@@ -742,6 +803,7 @@
           <td class="border border-slate-200 px-3 py-2 font-bold text-slate-900">${r.empId}</td>
           <td class="border border-slate-200 px-3 py-2">${r.group}</td>
           <td class="border border-slate-200 px-3 py-2 font-bold">${r.shiftPeriod}</td>
+          <td class="border border-slate-200 px-3 py-2 font-mono text-[11px] font-bold">${r.scannedBucket || '—'}</td>
           <td class="border border-slate-200 px-3 py-2 font-semibold">${r.name}</td>
           <td class="border border-slate-200 px-3 py-2 text-slate-600">${formatExcelDate(r.doj) || '—'}</td>
           <td class="border border-slate-200 px-3 py-2">${r.mobileNo || '—'}</td>
@@ -751,86 +813,54 @@
           <td class="border border-slate-200 px-3 py-2"><span class="px-2 py-0.5 rounded-full text-[11px] font-bold border ${badge}">${r.attendance}</span></td>
         </tr>`;
       }).join('');
+    }
+
+    function openExcelPreview(dateStr) {
+      previewActiveDate = dateStr || todayStr;
+      previewFilterMode = 'ALL';
+      document.getElementById('excelPreviewTitle').textContent = `ATTENDANCE_SHEET_${previewActiveDate}.xlsx — Live Sheet View`;
+      document.querySelectorAll('.preview-mode-btn').forEach(b => {
+        const on = b.dataset.previewMode === 'ALL';
+        b.className = 'preview-mode-btn px-2.5 py-1 rounded text-[11px] font-bold cursor-pointer ' +
+          (on ? 'bg-white text-[#107c41]' : 'text-emerald-100');
+      });
+      renderExcelPreviewRows();
       document.getElementById('excelPreviewModal').classList.remove('hidden');
     }
 
+    document.querySelectorAll('.preview-mode-btn').forEach(btn => {
+      btn.onclick = () => {
+        previewFilterMode = btn.dataset.previewMode;
+        document.querySelectorAll('.preview-mode-btn').forEach(b => {
+          const on = b.dataset.previewMode === previewFilterMode;
+          b.className = 'preview-mode-btn px-2.5 py-1 rounded text-[11px] font-bold cursor-pointer ' +
+            (on ? 'bg-white text-[#107c41]' : 'text-emerald-100');
+        });
+        renderExcelPreviewRows();
+      };
+    });
+
+    document.getElementById('openLiveExcelBtn').onclick = () => openExcelPreview(todayStr);
     document.getElementById('closeExcelPreviewBtn').onclick = () => document.getElementById('excelPreviewModal').classList.add('hidden');
     document.getElementById('excelPreviewDownloadBtn').onclick = exportExcel;
-
-    // Supabase Cloud Connection & Sync (expects table: attendance_state(id text primary key, roster jsonb, daily_logs jsonb, group_map jsonb, updated_at timestamptz))
-    // Inbuilt background connection uses supabaseCfg and supabaseClient automatically.
-    const connectSupabaseBtn = document.getElementById('connectSupabaseBtn');
-    if (connectSupabaseBtn) connectSupabaseBtn.onclick = () => {
-      const url = document.getElementById('supabaseUrlInput').value.trim();
-      const key = document.getElementById('supabaseKeyInput').value.trim();
-      if (!url || !key) { showToast('Enter both Supabase URL and Anon Key'); return; }
-      if (!window.supabase || typeof window.supabase.createClient !== 'function') {
-        showToast('Supabase SDK still loading...');
-        return;
-      }
-      try {
-        supabaseCfg = { url, key };
-        supabaseClient = window.supabase.createClient(url, key);
-        localStorage.setItem(STORAGE_SUPABASE_CFG, JSON.stringify(supabaseCfg));
-        renderAll();
-        showToast('Connected to Supabase!');
-      } catch (err) {
-        showToast('Supabase connection error: ' + err.message);
-      }
-    };
-
-    const pushSupabaseBtn = document.getElementById('pushSupabaseBtn');
-    if (pushSupabaseBtn) pushSupabaseBtn.onclick = async () => {
-      if (!supabaseClient) { showToast('Connect to Supabase first'); return; }
-      try {
-        const { error } = await supabaseClient.from('attendance_state').upsert({
-          id: 'default',
-          roster,
-          daily_logs: dailyLogs,
-          group_map: groupMap,
-          updated_at: new Date().toISOString()
-        });
-        if (error) throw error;
-        showToast('Synced local data up to Supabase!');
-      } catch (err) {
-        showToast('Sync Up failed: ' + err.message);
-      }
-    };
-
-    const pullSupabaseBtn = document.getElementById('pullSupabaseBtn');
-    if (pullSupabaseBtn) pullSupabaseBtn.onclick = async () => {
-      if (!supabaseClient) { showToast('Connect to Supabase first'); return; }
-      try {
-        const { data, error } = await supabaseClient.from('attendance_state').select('*').eq('id', 'default').single();
-        if (error) throw error;
-        if (data) {
-          if (Array.isArray(data.roster) && data.roster.length) roster = data.roster;
-          if (Array.isArray(data.daily_logs)) dailyLogs = data.daily_logs;
-          if (data.group_map && data.group_map.Jupiter && data.group_map.Mars) groupMap = data.group_map;
-          saveAndLog();
-          renderAll();
-          showToast('Loaded latest data from Supabase!');
-        }
-      } catch (err) {
-        showToast('Sync Down failed: ' + err.message);
-      }
-    };
+    document.getElementById('dbDownloadFullBtn').onclick = exportExcel;
 
     function exportExcel() {
       if (typeof XLSX === 'undefined') { showToast('Excel library loading...'); return; }
       const wb = XLSX.utils.book_new();
       const year = todayStr.slice(0, 4);
       const months = [];
-      for (let m = 1; m <= 12; m += 1) {
-        months.push(`${year}-${String(m).padStart(2, '0')}`);
-      }
+      for (let m = 1; m <= 12; m += 1) months.push(`${year}-${String(m).padStart(2, '0')}`);
 
       const logMap = {};
       dailyLogs.forEach(log => {
         if (!log || !log.date) return;
         if (!logMap[log.date]) logMap[log.date] = {};
         (log.records || []).forEach(r => {
-          logMap[log.date][r.empId] = toSheetCode(r.attendance, r.shiftPeriod);
+          logMap[log.date][r.empId] = {
+            code: toSheetCode(r.attendance, r.shiftPeriod),
+            bucket: r.scannedBucket || ''
+          };
         });
       });
 
@@ -859,33 +889,20 @@
           const dayCells = monthDays.map(d => {
             let code = '';
             if (d.dateStr === todayStr) code = toSheetCode(emp.attendance, emp.shiftPeriod);
-            else if (logMap[d.dateStr] && logMap[d.dateStr][emp.empId]) code = logMap[d.dateStr][emp.empId];
+            else if (logMap[d.dateStr] && logMap[d.dateStr][emp.empId]) code = logMap[d.dateStr][emp.empId].code;
             if (code === 'P-D' || code === 'P-N' || code === 'P') { pCount += 1; return 'P'; }
             if (code === 'AB') { aCount += 1; return 'AB'; }
             if (code === 'LEAVE') { lCount += 1; return 'LEAVE'; }
             return '';
           });
           sheetRows.push([
-            idx + 1,
-            emp.empId,
-            emp.shiftPeriod === 'NIGHT' ? 'Night' : 'Day',
-            emp.name,
-            formatExcelDate(emp.doj) || '',
-            emp.mobileNo || '',
-            emp.designation || '',
-            emp.workingArea || '',
-            emp.sheds || '',
-            ...dayCells,
-            pCount,
-            aCount,
-            lCount,
-            0
+            idx + 1, emp.empId, emp.shiftPeriod === 'NIGHT' ? 'Night' : 'Day', emp.name,
+            formatExcelDate(emp.doj) || '', emp.mobileNo || '', emp.designation || '',
+            emp.workingArea || '', emp.sheds || '', ...dayCells, pCount, aCount, lCount, 0
           ]);
         });
 
         const ws = XLSX.utils.aoa_to_sheet(sheetRows);
-
-        // Apply exact colors matching screenshot (image_0eb15a.png / image_dce5ff.png)
         const totalCols = 9 + monthDays.length + 4;
         const leftEnd = 8;
         const dayStart = 9;
@@ -898,51 +915,32 @@
             if (!ws[addr]) ws[addr] = { t: 's', v: '' };
 
             if (r === 0 || r === 1) {
-              if (c <= leftEnd) {
-                ws[addr].s = styleCell('8EA9DB', '000000', true);
-              } else if (c >= dayStart && c <= dayEnd) {
-                const isSun = monthDays[c - dayStart].isSunday;
-                ws[addr].s = isSun
+              if (c <= leftEnd) ws[addr].s = styleCell('8EA9DB', '000000', true);
+              else if (c >= dayStart && c <= dayEnd) {
+                ws[addr].s = monthDays[c - dayStart].isSunday
                   ? styleCell('FF0000', 'FFFFFF', true)
                   : styleCell('C4BD97', '000000', true);
-              } else if (c === sumStart) {
-                ws[addr].s = styleCell('92D050', '000000', true);
-              } else if (c === sumStart + 1) {
-                ws[addr].s = styleCell('FF0000', '000000', true);
-              } else if (c === sumStart + 2) {
-                ws[addr].s = styleCell('4472C4', '000000', true);
-              } else {
-                ws[addr].s = styleCell('FF0000', '000000', true);
-              }
+              } else if (c === sumStart) ws[addr].s = styleCell('92D050', '000000', true);
+              else if (c === sumStart + 1) ws[addr].s = styleCell('FF0000', '000000', true);
+              else if (c === sumStart + 2) ws[addr].s = styleCell('4472C4', '000000', true);
+              else ws[addr].s = styleCell('FF0000', '000000', true);
             } else {
-              if (c <= leftEnd) {
-                ws[addr].s = styleCell('FCE4D6', '000000', c === 1 || c === 3, c === 3 ? 'left' : 'center');
-              } else if (c >= dayStart && c <= dayEnd) {
+              if (c <= leftEnd) ws[addr].s = styleCell('FCE4D6', '000000', c === 1 || c === 3, c === 3 ? 'left' : 'center');
+              else if (c >= dayStart && c <= dayEnd) {
                 const isSun = monthDays[c - dayStart].isSunday;
                 const val = String(ws[addr].v || '').toUpperCase();
-                if (isSun) {
-                  ws[addr].s = styleCell('FF0000', 'FFFFFF', true);
-                } else if (val === 'LEAVE') {
-                  ws[addr].s = styleCell('FFC7CE', '9C0006', true);
-                } else if (val === 'AB') {
-                  ws[addr].s = styleCell('FFC7CE', '9C0006', true);
-                } else {
-                  ws[addr].s = styleCell('FFFFFF', '000000', true);
-                }
-              } else {
-                ws[addr].s = styleCell('FFFFFF', '000000', true);
-              }
+                if (isSun) ws[addr].s = styleCell('FF0000', 'FFFFFF', true);
+                else if (val === 'LEAVE' || val === 'AB') ws[addr].s = styleCell('FFC7CE', '9C0006', true);
+                else ws[addr].s = styleCell('FFFFFF', '000000', true);
+              } else ws[addr].s = styleCell('FFFFFF', '000000', true);
             }
           }
         }
 
-        // Merge left header rows (0..1) and summary header rows (0..1)
         const merges = [];
         for (let c = 0; c <= leftEnd; c += 1) merges.push({ s: { r: 0, c }, e: { r: 1, c } });
         for (let c = sumStart; c < totalCols; c += 1) merges.push({ s: { r: 0, c }, e: { r: 1, c } });
         ws['!merges'] = merges;
-
-        // Column widths
         ws['!cols'] = [
           { wch: 5 }, { wch: 9 }, { wch: 7 }, { wch: 22 }, { wch: 12 }, { wch: 13 }, { wch: 16 }, { wch: 15 }, { wch: 10 },
           ...monthDays.map(() => ({ wch: 6.5 })),
@@ -954,7 +952,7 @@
 
       const outName = `ATTENDANCE_SHEET_${year}_FULL_YEAR.xlsx`;
       XLSX.writeFile(wb, outName);
-      showToast(`Exported ${outName} (12 months with exact colors)`);
+      showToast(`Downloaded ${outName}`);
     }
 
     // Event bindings
@@ -1037,15 +1035,14 @@
       document.getElementById('saveOldProfileBtn').onclick = () => {
         const updated = { ...emp };
         card.querySelectorAll('[data-old-field]').forEach(inp => {
-          const k = inp.dataset.oldField;
-          updated[k] = inp.value.trim();
+          updated[inp.dataset.oldField] = inp.value.trim();
         });
         if (updated.group !== 'Mars' && updated.group !== 'Jupiter') updated.group = emp.group;
         updated.shiftPeriod = groupMap[updated.group] || emp.shiftPeriod;
         roster = roster.map(r => r.empId === emp.empId ? updated : r);
         saveAndLog(); renderAll();
         renderOldProfile(updated);
-        showToast(`Updated ${updated.name} (QR: ${updated.qrCode || '—'})`);
+        showToast(`Updated ${updated.name}`);
       };
     }
 
@@ -1056,14 +1053,14 @@
       const group = document.getElementById('newGroup').value;
       if (!empId || !name) return;
       roster = [{
-        empId, name, group, shiftPeriod: groupMap[group], shiftMode: '7 to 7',
-        qrCode: document.getElementById('newQrCode').value.trim(),
+        empId, name, group, shiftPeriod: groupMap[group], scannedBucket: '',
+        qrCode: document.getElementById('newQrCode').value.trim() || empId,
         doj: document.getElementById('newDoj').value || todayStr,
         mobileNo: document.getElementById('newMobile').value.trim(),
         designation: document.getElementById('newDesig').value.trim(),
         workingArea: document.getElementById('newArea').value.trim(),
         sheds: document.getElementById('newShed').value.trim(),
-        attendance: 'Leave'
+        attendance: 'Absent'
       }, ...roster];
       saveAndLog(); renderAll(); e.target.reset();
       showToast(`Added ${name} (${empId})`);
@@ -1083,8 +1080,7 @@
         for (let i = 0; i < Math.min(matrix.length, 12); i++) {
           const joined = matrix[i].map(c => String(c).toLowerCase().replace(/\s+/g, '')).join('|');
           if (joined.includes('empid') || joined.includes('employeename')) {
-            headerIdx = i;
-            break;
+            headerIdx = i; break;
           }
         }
         if (headerIdx === -1) headerIdx = 0;
@@ -1112,14 +1108,14 @@
             qrCode: getCol(row, ['qrcode', 'qr', 'scannerid']) || empId,
             group,
             shiftPeriod: groupMap[group],
-            shiftMode: '7 to 7',
+            scannedBucket: '',
             name: name || empId,
             doj: formatExcelDate(getCol(row, ['doj', 'dateofjoining'])),
             mobileNo: getCol(row, ['mobileno', 'mobile', 'phone', 'contact']),
             designation: getCol(row, ['designation', 'role']),
             workingArea: getCol(row, ['workingarea', 'area', 'line']),
             sheds: getCol(row, ['sheds', 'shed']),
-            attendance: getCol(row, ['attendance', 'status']) || 'Leave'
+            attendance: getCol(row, ['attendance', 'status']) || 'Absent'
           });
         }
 
@@ -1128,24 +1124,21 @@
           saveAndLog(); renderAll();
           showToast(`Imported ${roster.length} employees from ${file.name}`);
         } else {
-          showToast('No matching rows found in Excel — existing roster kept');
+          showToast('No matching rows found in Excel');
         }
       };
       reader.readAsArrayBuffer(file);
       e.target.value = '';
     };
 
-    // Screenshot Mode + Dead-Center SVG Badge Export
     document.getElementById('enterScreenshotBtn').onclick = () => {
       document.body.classList.add('screenshot-mode');
-      const head = document.getElementById('scanTableHeadRow');
-      head.className = 'bg-[#107c41] text-white';
+      document.getElementById('scanTableHeadRow').className = 'bg-[#107c41] text-white';
       renderAll();
     };
     document.getElementById('exitScreenshotBtn').onclick = () => {
       document.body.classList.remove('screenshot-mode');
-      const head = document.getElementById('scanTableHeadRow');
-      head.className = 'bg-slate-100 text-slate-700';
+      document.getElementById('scanTableHeadRow').className = 'bg-slate-100 text-slate-700';
       renderAll();
     };
 
@@ -1154,9 +1147,7 @@
       const target = document.getElementById('screenshotCaptureArea');
       try {
         const canvas = await html2canvas(target, {
-          scale: 2,
-          useCORS: true,
-          backgroundColor: '#ffffff',
+          scale: 2, useCORS: true, backgroundColor: '#ffffff',
           onclone: (doc) => {
             doc.querySelectorAll('.ss-pill').forEach(el => {
               const text = (el.textContent || '').trim();
@@ -1164,17 +1155,12 @@
               const style = doc.defaultView.getComputedStyle(el);
               const w = Math.max(Math.ceil(el.getBoundingClientRect().width) + 4, 48);
               const h = 24;
-              const bg = style.backgroundColor || 'transparent';
-              const border = style.borderColor || 'transparent';
-              const color = style.color || '#111827';
               const svg = doc.createElementNS('http://www.w3.org/2000/svg', 'svg');
-              svg.setAttribute('width', w);
-              svg.setAttribute('height', h);
+              svg.setAttribute('width', w); svg.setAttribute('height', h);
               svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
-              svg.style.display = 'inline-block';
-              svg.style.verticalAlign = 'middle';
-              svg.innerHTML = `<rect x="0.5" y="0.5" width="${w - 1}" height="${h - 1}" rx="6" fill="${bg}" stroke="${border}" stroke-width="1"/>
-                <text x="50%" y="52%" dominant-baseline="central" text-anchor="middle" fill="${color}" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="800">${text}</text>`;
+              svg.style.display = 'inline-block'; svg.style.verticalAlign = 'middle';
+              svg.innerHTML = `<rect x="0.5" y="0.5" width="${w - 1}" height="${h - 1}" rx="6" fill="${style.backgroundColor}" stroke="${style.borderColor}" stroke-width="1"/>
+                <text x="50%" y="52%" dominant-baseline="central" text-anchor="middle" fill="${style.color}" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="800">${text}</text>`;
               el.replaceWith(svg);
             });
           }
@@ -1192,12 +1178,15 @@
     document.getElementById('resetBtn').onclick = () => document.getElementById('resetModal').classList.remove('hidden');
     document.getElementById('cancelResetBtn').onclick = () => document.getElementById('resetModal').classList.add('hidden');
     document.getElementById('confirmResetBtn').onclick = () => {
-      roster = roster.map(r => r.shiftPeriod === activePeriod ? { ...r, attendance: 'Leave' } : r);
+      roster = roster.map(r => r.shiftPeriod === activePeriod ? { ...r, attendance: 'Absent', scannedBucket: '' } : r);
       saveAndLog(); renderAll();
       document.getElementById('resetModal').classList.add('hidden');
-      showToast(`Reset ${activePeriod} shift`);
+      showToast(`Reset ${activePeriod} shift to Absent`);
     };
 
+    // QR Scan Handler with STRICT 7 to 7 vs 9 to 7 one-way sync:
+    // - If scanned during 7 to 7 window (or activeShift === '7 to 7'): scannedBucket = '7 to 7' (shows in BOTH 7 to 7 and 9 to 7)
+    // - If scanned during 9 to 7 window (or activeShift === '9 to 7'): scannedBucket = '9 to 7' (shows ONLY in 9 to 7, NEVER in 7 to 7)
     document.getElementById('scanForm').onsubmit = (e) => {
       e.preventDefault();
       const input = document.getElementById('scanInput');
@@ -1223,19 +1212,22 @@
 
       if (emp.attendance === 'Present' && emp.shiftPeriod === activePeriod) {
         banner.className = 'rounded-xl px-4 py-3 border-2 bg-amber-50 border-amber-400 text-amber-900';
-        banner.innerHTML = `<p class="text-sm font-extrabold">ALREADY PRESENT — ${emp.name} (${emp.empId})</p><p class="text-xs font-medium opacity-85 mt-0.5">Shift: ${activePeriod} &bull; Auto-synced to 9 to 7</p>`;
+        banner.innerHTML = `<p class="text-sm font-extrabold">ALREADY PRESENT — ${emp.name} (${emp.empId})</p><p class="text-xs font-medium opacity-85 mt-0.5">Bucket: ${emp.scannedBucket || activeShift} &bull; Shift: ${activePeriod}</p>`;
         playBeep('duplicate');
         return;
       }
 
-      const nextMode = activeShift === '7 to 7' ? '9 to 7' : activeShift;
+      const assignedBucket = activeShift === '7 to 7' ? '7 to 7' : '9 to 7';
       roster = roster.map(r => r.empId === emp.empId
-        ? { ...r, shiftPeriod: activePeriod, shiftMode: nextMode, attendance: 'Present' }
+        ? { ...r, shiftPeriod: activePeriod, scannedBucket: assignedBucket, attendance: 'Present' }
         : r
       );
       saveAndLog(); renderAll();
+
       banner.className = 'rounded-xl px-4 py-3 border-2 bg-emerald-50 border-emerald-400 text-emerald-900';
-      banner.innerHTML = `<p class="text-sm font-extrabold">PRESENT — ${emp.name} (${emp.empId})</p><p class="text-xs font-medium opacity-85 mt-0.5">${activePeriod} Shift &bull; Automatically synced to 9 to 7</p>`;
+      banner.innerHTML = assignedBucket === '7 to 7'
+        ? `<p class="text-sm font-extrabold">PRESENT (7 to 7) — ${emp.name} (${emp.empId})</p><p class="text-xs font-medium opacity-85 mt-0.5">${activePeriod} Shift &bull; Visible in BOTH 7 to 7 and 9 to 7</p>`
+        : `<p class="text-sm font-extrabold">PRESENT (9 to 7) — ${emp.name} (${emp.empId})</p><p class="text-xs font-medium opacity-85 mt-0.5">${activePeriod} Shift &bull; Visible in 9 to 7 ONLY (hidden from 7 to 7)</p>`;
       playBeep('success');
       input.focus();
     };
@@ -1260,7 +1252,7 @@
         activeShift = w.mode;
       }
       renderAll();
-      showToast(autoShiftEnabled ? 'AUTO Shift ON' : 'AUTO Shift OFF — Manual 7 to 7 / 9 to 7 enabled');
+      showToast(autoShiftEnabled ? 'AUTO Shift ON' : 'AUTO Shift OFF — Manual control enabled');
     };
     document.getElementById('soundToggleBtn').onclick = (e) => {
       soundEnabled = !soundEnabled;
@@ -1288,18 +1280,26 @@
     document.getElementById('dbSearchInput').oninput = renderAll;
     document.getElementById('dbDateFilter').oninput = renderAll;
 
+    // Live clock + 5:45 AM / 5:45 PM auto-reset check every second
     setInterval(() => {
+      const now = new Date();
+      document.getElementById('liveClockLabel').textContent = now.toLocaleTimeString('en-IN');
+      checkShiftCycleReset();
       if (autoShiftEnabled) {
-        const w = detectShiftWindow();
+        const w = detectShiftWindow(now);
         if (w.period !== activePeriod || w.mode !== activeShift) {
-          activePeriod = w.period; activeShift = w.mode;
+          activePeriod = w.period;
+          activeShift = w.mode;
           renderAll();
         }
       }
-      pullFromSupabase();
-    }, 10000);
+    }, 1000);
+
+    // Sync from Supabase every 10 seconds
+    setInterval(pullFromSupabase, 10000);
 
     window.onload = async () => {
+      document.getElementById('liveClockLabel').textContent = new Date().toLocaleTimeString('en-IN');
       await pullFromSupabase();
       saveAndLog();
       renderAll();
