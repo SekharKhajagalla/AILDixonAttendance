@@ -59,7 +59,10 @@
             </div>
             <div>
               <h1 class="text-lg font-extrabold text-slate-900 leading-tight">AIL Dixon Technologies</h1>
-              <p class="text-[11px] font-semibold text-slate-500">Equipment Department &bull; Local Storage + Supabase Sync</p>
+              <p class="text-[11px] font-semibold text-slate-500 flex items-center gap-2 flex-wrap">
+                <span>Equipment Department &bull; Local Storage + Supabase Sync</span>
+                <span id="cloudSyncBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-200 text-slate-700">Cloud: Checking...</span>
+              </p>
             </div>
           </div>
 
@@ -535,49 +538,100 @@
         osc.start(); osc.stop(ctx.currentTime + 0.14);
       } catch (_) {}
     }
+    let realtimeChannel = null;
+    let isPullingFromCloud = false;
 
-    function mergeRosterScans(cloudRoster, localRoster) {
-      const map = new Map();
-      normalizeRoster(cloudRoster).forEach(r => map.set(String(r.empId), { ...r }));
-      normalizeRoster(localRoster).forEach(r => {
-        const key = String(r.empId);
-        const prev = map.get(key);
-        if (!prev) {
-          map.set(key, { ...r });
-        } else {
-          const keepPresent = prev.attendance === 'Present' || r.attendance === 'Present';
-          map.set(key, {
-            ...prev,
-            ...r,
-            attendance: keepPresent ? 'Present' : (r.attendance || prev.attendance)
-          });
-        }
-      });
-      return Array.from(map.values());
+    function setCloudBadge(text, ok) {
+      const el = document.getElementById('cloudSyncBadge');
+      if (!el) return;
+      el.textContent = text;
+      el.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold ' + (
+        ok === true
+          ? 'bg-emerald-100 text-emerald-800 border border-emerald-200'
+          : ok === false
+            ? 'bg-rose-100 text-rose-800 border border-rose-200'
+            : 'bg-slate-200 text-slate-700'
+      );
     }
 
-    let isPullingFromCloud = false;
+    function subscribeRealtime() {
+      if (!supabaseClient || realtimeChannel || typeof supabaseClient.channel !== 'function') return;
+      // Canvas Preview sandboxes block WebSocket (wss://) connections; fall back to polling cleanly
+      if (window.location.protocol === 'blob:' || typeof window.WebSocket !== 'function') {
+        return;
+      }
+      try {
+        realtimeChannel = supabaseClient
+          .channel('attendance_state_live')
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'attendance_state', filter: 'id=eq.default' }, (payload) => {
+            const row = payload && payload.new;
+            if (!row || isPullingFromCloud) return;
+            if (Array.isArray(row.roster) && row.roster.length > 0) {
+              roster = normalizeRoster(row.roster);
+            }
+            if (Array.isArray(row.daily_logs)) {
+              dailyLogs = row.daily_logs;
+            }
+            if (row.group_map && row.group_map['Team A'] && row.group_map['Team B']) {
+              groupMap = { 'Team A': row.group_map['Team A'], 'Team B': row.group_map['Team B'], General: 'DAY' };
+            }
+            saveLocal(); // Mirror Supabase directly into localStorage on every PC
+            setCloudBadge('Cloud: Live Synced ✓', true);
+            renderAll();
+            if (!document.getElementById('excelPreviewModal').classList.contains('hidden')) {
+              renderExcelPreviewRows();
+            }
+          })
+          .subscribe();
+      } catch (err) {
+        const msg = String((err && err.message) || err);
+        if (!msg.includes('not allowed in Canvas') && !msg.includes('WebSocket not available')) {
+          console.error('Supabase realtime error:', err);
+        }
+      }
+    }
+
     async function pushToSupabase() {
       if (!supabaseClient || isPullingFromCloud) return;
+      setCloudBadge('Cloud: Saving...', null);
       try {
-        await supabaseClient.from('attendance_state').upsert({
+        const { error } = await supabaseClient.from('attendance_state').upsert({
           id: 'default',
           roster,
           daily_logs: dailyLogs,
           group_map: groupMap,
           updated_at: new Date().toISOString()
         });
-      } catch (_) {}
+        if (error) {
+          console.error('Supabase push error:', error);
+          setCloudBadge('Cloud Error: ' + (error.code || 'Save failed'), false);
+          showToast('Supabase save failed: ' + error.message);
+          return;
+        }
+        saveLocal(); // Keep localStorage identical to what Supabase accepted
+        setCloudBadge('Cloud: Synced ✓', true);
+      } catch (err) {
+        console.error('Supabase push exception:', err);
+        setCloudBadge('Cloud: Offline', false);
+      }
     }
 
     async function pullFromSupabase() {
-      if (!supabaseClient) return;
+      if (!supabaseClient) {
+        setCloudBadge('Cloud: Not Connected', false);
+        return;
+      }
       try {
         isPullingFromCloud = true;
         const { data, error } = await supabaseClient.from('attendance_state').select('*').eq('id', 'default').single();
-        if (!error && data) {
+        if (error) {
+          console.error('Supabase pull error:', error);
+          setCloudBadge('Cloud Error: ' + (error.code || 'Read failed'), false);
+          return;
+        }
+        if (data) {
           if (Array.isArray(data.roster) && data.roster.length > 0) {
-            roster = mergeRosterScans(data.roster, roster);
+            roster = normalizeRoster(data.roster);
             localStorage.setItem(STORAGE_ROSTER_KEY, JSON.stringify(roster));
           }
           if (Array.isArray(data.daily_logs)) {
@@ -588,12 +642,16 @@
             groupMap = { 'Team A': data.group_map['Team A'], 'Team B': data.group_map['Team B'], General: 'DAY' };
             localStorage.setItem(STORAGE_GROUP_MAP_KEY, JSON.stringify(groupMap));
           }
+          setCloudBadge('Cloud: Synced ✓', true);
           renderAll();
           if (!document.getElementById('excelPreviewModal').classList.contains('hidden')) {
             renderExcelPreviewRows();
           }
         }
-      } catch (_) {} finally {
+      } catch (err) {
+        console.error('Supabase pull exception:', err);
+        setCloudBadge('Cloud: Offline', false);
+      } finally {
         isPullingFromCloud = false;
       }
     }
@@ -1379,10 +1437,20 @@
 
     // ---- SHIFT / MODE / SOUND / SEARCH CONTROLS ----
     document.querySelectorAll('.mode-btn').forEach(btn => {
-      btn.onclick = () => { activeShift = btn.dataset.mode; renderAll(); };
+      btn.onclick = () => {
+        activeShift = btn.dataset.mode;
+        autoShiftEnabled = false;
+        renderAll();
+        showToast(`Manual mode: ${activeShift} (AUTO OFF)`);
+      };
     });
     document.querySelectorAll('.period-btn').forEach(btn => {
-      btn.onclick = () => { activePeriod = btn.dataset.period; renderAll(); };
+      btn.onclick = () => {
+        activePeriod = btn.dataset.period;
+        autoShiftEnabled = false;
+        renderAll();
+        showToast(`Manual shift: ${activePeriod} (AUTO OFF)`);
+      };
     });
     document.getElementById('autoShiftBtn').onclick = () => {
       autoShiftEnabled = !autoShiftEnabled;
@@ -1390,9 +1458,11 @@
         const w = detectShiftWindow();
         activePeriod = w.period;
         activeShift = w.mode;
+        showToast(`AUTO Shift ON — ${activePeriod} (${activeShift})`);
+      } else {
+        showToast('AUTO Shift OFF — Manual selection enabled');
       }
       renderAll();
-      showToast(autoShiftEnabled ? 'AUTO Shift ON' : 'AUTO Shift OFF');
     };
     document.getElementById('soundToggleBtn').onclick = (e) => {
       soundEnabled = !soundEnabled;
@@ -1424,8 +1494,9 @@
       checkAutoShiftReset();
       if (autoShiftEnabled) {
         const w = detectShiftWindow();
-        if (w.period !== activePeriod) {
+        if (w.period !== activePeriod || w.mode !== activeShift) {
           activePeriod = w.period;
+          activeShift = w.mode;
           renderAll();
         }
       }
@@ -1434,6 +1505,7 @@
 
     window.addEventListener('load', async () => {
       await pullFromSupabase();
+      subscribeRealtime();
       renderAll();
     });
   })();
